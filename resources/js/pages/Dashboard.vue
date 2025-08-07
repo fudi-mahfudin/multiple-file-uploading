@@ -5,7 +5,14 @@ import { VideoUpload, type BreadcrumbItem } from '@/types';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { createUpload } from '@mux/upchunk';
 import axios from 'axios';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
+
+onMounted(() => {
+    // @ts-expect-error old configuration, this work
+    Echo.channel('videos').listen('Test', (e) => {
+        console.log(e);
+    });
+});
 
 const uploads = ref<VideoUpload[]>([]);
 const filesBeingDragged = ref(false);
@@ -112,7 +119,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                         @dragover.prevent="filesBeingDragged = true"
                         @dragleave.prevent="filesBeingDragged = false"
                         @drop.prevent="handleDroppedFiles(($event.dataTransfer as DataTransfer)?.files)"
-                        :class="{'bg-gray-200 border-gray-300': filesBeingDragged}"
+                        :class="{ 'border-gray-300 bg-gray-200': filesBeingDragged }"
                         >Drop or click to upload files</label
                     >
                     <input type="file" id="file" class="sr-only" multiple @change="handleDroppedFiles(($event.target as HTMLInputElement)?.files)" />
