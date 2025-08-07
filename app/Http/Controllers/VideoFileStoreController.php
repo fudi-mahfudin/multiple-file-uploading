@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\VideoFileStoreRequest;
+use App\Jobs\EncodeVideo;
 use App\Models\Video;
 use Illuminate\Http\UploadedFile;
 use Pion\Laravel\ChunkUpload\Handler\ContentRangeUploadHandler;
@@ -36,5 +37,7 @@ class VideoFileStoreController extends Controller
         $video->update([
             'video_path' => $file->storeAs('videos', Str::uuid(), 'public')
         ]);
+
+        EncodeVideo::dispatch($video);
     }
 }

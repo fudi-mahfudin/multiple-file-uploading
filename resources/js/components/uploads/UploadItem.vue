@@ -25,11 +25,19 @@ const form = useForm({
         <div class="p-6 text-gray-900">
             <div class="flex space-x-6">
                 <div class="w-full max-w-[240px] space-y-3">
+                    <!-- uploading progress bar -->
                     <div class="space-y-1" v-if="upload?.uploading">
                         <div class="h-3 overflow-hidden rounded bg-gray-100 shadow-inner">
                             <div class="h-full bg-blue-500" :style="{ width: Math.floor(upload.uploadProgress) + '%' }" />
                         </div>
                         <div class="text-sm">Uploading</div>
+                    </div>
+                    <!-- encoding progress bar -->
+                    <div class="space-y-1" v-if="upload?.encoding">
+                        <div class="h-3 overflow-hidden rounded bg-gray-100 shadow-inner">
+                            <div class="h-full bg-green-500" :style="{ width: Math.floor(upload.encodingProgress) + '%' }" />
+                        </div>
+                        <div class="text-sm">Encoding</div>
                     </div>
 
                     <div class="flex items-center space-x-3" v-if="upload?.uploading">

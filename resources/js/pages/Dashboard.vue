@@ -9,9 +9,19 @@ import { onMounted, ref } from 'vue';
 
 onMounted(() => {
     // @ts-expect-error old configuration, this work
-    Echo.channel('videos').listen('Test', (e) => {
-        console.log(e);
-    });
+    Echo.private(`users.${usePage().props.auth.user?.id}`)
+    .listen('EncodeVideoStart', (e: any) => {
+        const selected = getUploadById(e.video_id)
+        if (selected) {
+            selected.encoding = true;
+        }
+    })
+    .listen('EncodeVideoProgress', (e: any) => {
+        const selected = getUploadById(e.video_id)
+        if (selected) {
+            selected.encodingProgress = e.percentage;
+        }
+    })
 });
 
 const uploads = ref<VideoUpload[]>([]);
@@ -26,7 +36,7 @@ const startChunkedUpload = (file: File, id: number) => {
         endpoint: route('videos.file.store', id),
         method: 'POST',
         file: file,
-        chunkSize: 10 * 1024, // 10mb
+        chunkSize: 5 * 1024, // 5mb, default php is 8mb
         headers: { 'X-CSRF-TOKEN': usePage().props.csrf_token as string },
     });
 
@@ -93,6 +103,8 @@ const handleDroppedFiles = (files: FileList | null) => {
                     file: startChunkedUpload(file, response.data.id),
                     uploading: true,
                     uploadProgress: 0,
+                    encoding: false,
+                    encodingProgress: 0,
                 });
             });
     });

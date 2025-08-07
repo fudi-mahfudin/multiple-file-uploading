@@ -45,6 +45,6 @@ export interface VideoUpload {
     file: UpChunk;
     uploading: boolean;
     uploadProgress: number;
-    // encoding: boolean;
-    // encodingProgress: number;
+    encoding: boolean;
+    encodingProgress: number;
 }
