@@ -8,6 +8,7 @@ import axios from 'axios';
 import { ref } from 'vue';
 
 const uploads = ref<VideoUpload[]>([]);
+const filesBeingDragged = ref(false);
 
 const getUploadById = (id: number) => {
     return uploads.value.find((upload) => upload.id === id);
@@ -70,6 +71,7 @@ const cancelUpload = (id: number) => {
 };
 
 const handleDroppedFiles = (files: FileList | null) => {
+    filesBeingDragged.value = false;
     if (!files) return;
 
     Array.from(files).forEach((file) => {
@@ -106,7 +108,11 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <form class="p-6 text-gray-900">
                     <label
                         for="file"
-                        class="flex h-44 w-full cursor-pointer items-center justify-center border-2 border-dashed border-gray-200 bg-gray-100 font-medium text-gray-500"
+                        class="flex h-44 w-full cursor-pointer items-center justify-center border-2 border-dashed border-gray-200 bg-gray-100 font-medium text-gray-500 transition-colors"
+                        @dragover.prevent="filesBeingDragged = true"
+                        @dragleave.prevent="filesBeingDragged = false"
+                        @drop.prevent="handleDroppedFiles(($event.dataTransfer as DataTransfer)?.files)"
+                        :class="{'bg-gray-200 border-gray-300': filesBeingDragged}"
                         >Drop or click to upload files</label
                     >
                     <input type="file" id="file" class="sr-only" multiple @change="handleDroppedFiles(($event.target as HTMLInputElement)?.files)" />
@@ -114,6 +120,7 @@ const breadcrumbs: BreadcrumbItem[] = [
             </div>
 
             <div class="space-y-3">
+                <!-- @vue-expect-error this works -->
                 <UploadItem
                     v-for="upload in uploads"
                     :key="upload.id"
