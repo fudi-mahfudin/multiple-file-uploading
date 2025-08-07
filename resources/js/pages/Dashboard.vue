@@ -22,6 +22,13 @@ onMounted(() => {
             selected.encodingProgress = e.percentage;
         }
     })
+    .listen('EncodeVideoComplete', (e: any) => {
+        const selected = getUploadById(e.video_id)
+        if (selected) {
+            selected.encoding = false;
+            selected.encodedUrl = e.video_url;
+        }
+    });
 });
 
 const uploads = ref<VideoUpload[]>([]);
@@ -105,6 +112,7 @@ const handleDroppedFiles = (files: FileList | null) => {
                     uploadProgress: 0,
                     encoding: false,
                     encodingProgress: 0,
+                    encodedUrl: '',
                 });
             });
     });
@@ -123,7 +131,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto bg-gray-50 p-4">
-            <div class="mx-auto w-full max-w-3xl rounded-lg bg-white shadow-sm">
+            <div class="mx-auto w-full max-w-4xl rounded-lg bg-white shadow-sm">
                 <form class="p-6 text-gray-900">
                     <label
                         for="file"

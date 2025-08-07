@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Events\EncodeVideoComplete;
 use App\Events\EncodeVideoProgress;
 use App\Events\EncodeVideoStart;
 use App\Models\Video;
@@ -48,6 +49,7 @@ class EncodeVideo implements ShouldQueue
                     'encoded' => true,
                     'video_path' => $media->getPath(),
                 ]);
+                event(new EncodeVideoComplete($this->video));
             })
             ->save('videos/' . Str::uuid() . '.mp4');
     }

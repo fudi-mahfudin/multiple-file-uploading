@@ -47,4 +47,5 @@ export interface VideoUpload {
     uploadProgress: number;
     encoding: boolean;
     encodingProgress: number;
+    encodedUrl: string;
 }
