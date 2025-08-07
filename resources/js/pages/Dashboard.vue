@@ -1,12 +1,73 @@
 <script setup lang="ts">
 import UploadItem from '@/components/uploads/UploadItem.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/vue3';
+import { VideoUpload, type BreadcrumbItem } from '@/types';
+import { Head, router, usePage } from '@inertiajs/vue3';
+import { createUpload } from '@mux/upchunk';
 import axios from 'axios';
 import { ref } from 'vue';
 
-const uploads = ref<{ id: number; title: string }[]>([]);
+const uploads = ref<VideoUpload[]>([]);
+
+const getUploadById = (id: number) => {
+    return uploads.value.find((upload) => upload.id === id);
+};
+
+const startChunkedUpload = (file: File, id: number) => {
+    const upload = createUpload({
+        endpoint: route('videos.file.store', id),
+        method: 'POST',
+        file: file,
+        chunkSize: 10 * 1024, // 10mb
+        headers: { 'X-CSRF-TOKEN': usePage().props.csrf_token as string },
+    });
+
+    // Update progress of the upload
+    upload.on('progress', (progress) => {
+        const selected = getUploadById(id);
+        if (selected) {
+            selected.uploadProgress = progress.detail;
+        }
+    });
+
+    upload.on('success', () => {
+        const selected = getUploadById(id);
+        if (selected) {
+            selected.uploading = false;
+        }
+    });
+
+    return upload;
+};
+
+const pauseUpload = (id: number) => {
+    const selected = getUploadById(id);
+    if (selected) {
+        selected.file.pause();
+    }
+};
+
+const resumeUpload = (id: number) => {
+    const selected = getUploadById(id);
+    if (selected) {
+        selected.file.resume();
+    }
+};
+
+const cancelUpload = (id: number) => {
+    const selected = getUploadById(id);
+    if (selected) {
+        selected.file.abort();
+
+        router.delete(route('videos.destroy', id), {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                uploads.value = uploads.value.filter((upload) => upload.id !== id);
+            },
+        });
+    }
+};
 
 const handleDroppedFiles = (files: FileList | null) => {
     if (!files) return;
@@ -20,6 +81,9 @@ const handleDroppedFiles = (files: FileList | null) => {
                 uploads.value.unshift({
                     id: response.data.id,
                     title: file.name,
+                    file: startChunkedUpload(file, response.data.id),
+                    uploading: true,
+                    uploadProgress: 0,
                 });
             });
     });
@@ -50,7 +114,14 @@ const breadcrumbs: BreadcrumbItem[] = [
             </div>
 
             <div class="space-y-3">
-                <UploadItem v-for="upload in uploads" :key="upload.id" :upload="upload" />
+                <UploadItem
+                    v-for="upload in uploads"
+                    :key="upload.id"
+                    :upload="upload"
+                    @cancel="cancelUpload"
+                    @pause="pauseUpload"
+                    @resume="resumeUpload"
+                />
             </div>
         </div>
     </AppLayout>

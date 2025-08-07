@@ -1,3 +1,4 @@
+import type { UpChunk } from '@mux/upchunk';
 import type { LucideIcon } from 'lucide-vue-next';
 import type { Config } from 'ziggy-js';
 
@@ -36,3 +37,14 @@ export interface User {
 }
 
 export type BreadcrumbItemType = BreadcrumbItem;
+
+
+export interface VideoUpload {
+    id: number;
+    title: string;
+    file: UpChunk;
+    uploading: boolean;
+    uploadProgress: number;
+    // encoding: boolean;
+    // encodingProgress: number;
+}

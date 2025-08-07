@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { type VideoUpload } from '@/types';
 import { useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 import InputError from '../InputError.vue';
@@ -8,8 +9,10 @@ import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 
 const props = defineProps({
-    upload: Object,
+    upload: Object as () => VideoUpload,
 });
+
+const emit = defineEmits(['cancel', 'pause', 'resume']);
 
 const form = useForm({
     title: props.upload?.title,
@@ -21,7 +24,21 @@ const form = useForm({
     <div class="mx-auto w-full max-w-3xl overflow-hidden bg-white shadow-sm sm:rounded-lg">
         <div class="p-6 text-gray-900">
             <div class="flex space-x-6">
-                <div class="">LEFT</div>
+                <div class="w-full max-w-[240px] space-y-3">
+                    <div class="space-y-1" v-if="upload?.uploading">
+                        <div class="h-3 overflow-hidden rounded bg-gray-100 shadow-inner">
+                            <div class="h-full bg-blue-500" :style="{ width: Math.floor(upload.uploadProgress) + '%' }" />
+                        </div>
+                        <div class="text-sm">Uploading</div>
+                    </div>
+
+                    <div class="flex items-center space-x-3" v-if="upload?.uploading">
+                        <button class="text-sm font-medium text-blue-500" @click="emit('pause', upload?.id)" v-if="!upload.file.paused">Pause</button>
+                        <button class="text-sm font-medium text-blue-500" @click="emit('resume', upload?.id)" v-else>Resume</button>
+
+                        <button class="text-sm font-medium text-blue-500" @click="emit('cancel', upload?.id)">Cancel upload</button>
+                    </div>
+                </div>
 
                 <form
                     @submit.prevent="form.patch(route('videos.update', upload?.id), { preserveScroll: true, preserveState: true })"
